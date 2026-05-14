@@ -1,0 +1,16 @@
+# 可选：容器内 MySQL。测试阶段若已用本机 MySQL，不要启动本服务（避免与本机 3306 端口冲突）。
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: xinjing-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change_me_root}
+    ports:
+      - "3306:3306"
+    volumes:
+      - xinjing_mysql_data:/var/lib/mysql
+      - ./sql/init_xinjing.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+
+volumes:
+  xinjing_mysql_data:

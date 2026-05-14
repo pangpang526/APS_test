@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- 静态页与 API 不同源时填写后端根 URL，例如 http://127.0.0.1:8000；默认同源留空 -->
+  <meta name="api-base" content="" />
+  <title>订单交期风险预警与分析</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="header">
+    <h1>订单交期风险预警与分析系统</h1>
+    <p class="toolbar">
+      <a class="link-btn" href="/api/sample-orders.csv" download>下载样例 CSV</a>
+    </p>
+  </header>
+
+  <section class="card">
+    <h2>文件上传</h2>
+    <form id="upload-form">
+      <label>上传人（选填，记入上传记录）<input name="uploader" type="text" maxlength="128" placeholder="工号或姓名" autocomplete="name" /></label>
+      <label>选择文件 <input name="file" type="file" accept=".csv,.xlsx" required /></label>
+      <label class="check-row">
+        <input type="checkbox" name="reject_if_all_duplicate" value="1" id="reject-dup" />
+        <span>拒绝重复上传</span>
+      </label>
+      <button type="submit">上传并解析</button>
+    </form>
+    <div id="upload-result" class="message-area is-empty" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="card">
+    <h2>上传记录</h2>
+    <p class="muted section-hint">按题目建议记录每次上传：文件名、上传人、上传时间、解析状态、成功/失败条数。</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>编号</th>
+            <th>文件名</th>
+            <th>上传人</th>
+            <th>上传时间</th>
+            <th>解析状态</th>
+            <th>成功</th>
+            <th>失败</th>
+            <th>备注</th>
+          </tr>
+        </thead>
+        <tbody id="upload-record-rows"></tbody>
+      </table>
+    </div>
+    <div class="pager">
+      <button type="button" id="upload-prev-page">上一页</button>
+      <span id="upload-page-info"></span>
+      <button type="button" id="upload-next-page">下一页</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>统计看板</h2>
+    <div id="stats" class="stats"></div>
+  </section>
+
+  <section class="card">
+    <h2>订单筛选</h2>
+    <form id="filter-form" class="grid">
+      <label>客户 <input name="customer" type="text" /></label>
+      <label>型号 <input name="product_model" type="text" /></label>
+      <label>交期起 <input name="due_from" type="date" /></label>
+      <label>交期止 <input name="due_to" type="date" /></label>
+      <label>风险 <select name="risk_level"><option value="">全部</option><option>低</option><option>中</option><option>高</option></select></label>
+      <label>状态 <select name="status"><option value="">全部</option><option>未完成</option><option>生产中</option><option>已完成</option></select></label>
+      <button type="submit">查询</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>订单列表</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>订单号</th><th>客户</th><th>型号</th><th>交期</th><th>状态</th><th>风险</th><th>压力分</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="order-rows"></tbody>
+      </table>
+    </div>
+    <div class="pager">
+      <button type="button" id="prev-page">上一页</button>
+      <span id="page-info"></span>
+      <button type="button" id="next-page">下一页</button>
+    </div>
+  </section>
+
+  <section class="card" id="detail-section" hidden>
+    <h2>订单详情</h2>
+    <div id="detail"></div>
+    <div class="actions">
+      <button type="button" id="btn-recalc">重新计算风险</button>
+      <button type="button" id="btn-ai">生成 AI 摘要（高风险）</button>
+    </div>
+    <div id="action-feedback" class="message-area is-empty" role="status" aria-live="polite"></div>
+    <div id="ai-panel" class="ai-panel" hidden></div>
+  </section>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
